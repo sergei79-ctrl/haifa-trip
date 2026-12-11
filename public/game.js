@@ -11,12 +11,14 @@
   ];
   // Task indices identify saved scores and photos independently of display order.
   const taskOrder = [6, 3, 4, 2, 1, 0, 5, 7];
+  const finalTask = taskOrder.at(-1);
   const list = document.querySelector('#tasks');
   const score = document.querySelector('#score');
   const progress = document.querySelector('#bar');
   const reset = document.querySelector('#reset-game');
   const finish = document.querySelector('#quiz-finish');
   const finishStatus = document.querySelector('#quiz-finish-status');
+  const photoNeeded = document.querySelector('#quiz-photo-needed');
   const sharing = document.querySelector('form#game-sharing');
   const childName = sharing?.querySelector('#quiz-child-name');
   const prepareButton = sharing?.querySelector('button[type="submit"]');
@@ -36,6 +38,8 @@
   let openPhoto;
   let report;
   let reportVersion = 0;
+  let photosLoaded = false;
+  let wasComplete = false;
 
   try {
     const saved = JSON.parse(localStorage.getItem('haifaTasks'));
@@ -64,8 +68,6 @@
     rows[taskOrder[position]] = row;
   });
   const checkboxes = rows.map(row => row.querySelector('input[type="checkbox"]'));
-  let wasComplete = checkboxes.every(checkbox => checkbox.checked);
-
   function celebrateFinish() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     finish.classList.add('is-celebrating');
@@ -89,24 +91,31 @@
     window.setTimeout(() => confetti.remove(), 2600);
   }
 
+  function updateFinish(animate = true) {
+    if (!finish || !photosLoaded) return;
+    const allTasksChecked = checkboxes.every(checkbox => checkbox.checked);
+    const hasFinalPhoto = Array.from(photos.values()).some(photo => photo.task === finalTask);
+    const isComplete = allTasksChecked && hasFinalPhoto;
+    finish.hidden = !isComplete;
+    if (photoNeeded) photoNeeded.hidden = !allTasksChecked || hasFinalPhoto;
+
+    if (isComplete && !wasComplete && animate) {
+      finishStatus.textContent = `כל הכבוד! סיימת את החידון עם ${maxScore} נקודות. כדאי לשתף את הדוח בקבוצת הטיול.`;
+      celebrateFinish();
+    } else if (!isComplete && wasComplete) {
+      finishStatus.textContent = '';
+      finish.classList.remove('is-celebrating');
+      document.querySelector('.quiz-confetti')?.remove();
+    }
+    wasComplete = isComplete;
+  }
+
   function updateScore() {
     const done = checkboxes.flatMap((checkbox, index) => checkbox.checked ? [index] : []);
     const points = done.length * 10;
     score.textContent = `${points} / ${maxScore} נקודות`;
     progress.value = points;
-    if (finish) {
-      const isComplete = done.length === tasks.length;
-      finish.hidden = !isComplete;
-      if (isComplete && !wasComplete) {
-        finishStatus.textContent = `כל הכבוד! סיימת את החידון עם ${points} נקודות.`;
-        celebrateFinish();
-      } else if (!isComplete && wasComplete) {
-        finishStatus.textContent = '';
-        finish.classList.remove('is-celebrating');
-        document.querySelector('.quiz-confetti')?.remove();
-      }
-      wasComplete = isComplete;
-    }
+    updateFinish();
     invalidateReport();
     try {
       localStorage.setItem('haifaTasks', JSON.stringify(done));
@@ -235,6 +244,7 @@
       try {
         await usePhotos('readwrite', store => store.delete(id));
         photos.delete(id);
+        updateFinish();
         invalidateReport();
         item.remove();
         URL.revokeObjectURL(url);
@@ -320,6 +330,8 @@
   }
 
   enablePhotos().then(() => {
+    photosLoaded = true;
+    updateFinish(false);
     if (sharing) sharing.hidden = false;
   });
 })();

@@ -166,6 +166,7 @@ input[type='checkbox'] { accent-color: #346553; inline-size: 1.15rem; block-size
 .game-card button, #task-photo-dialog button { border: 1px solid var(--line); border-radius: .55rem; background: var(--surface); padding: .25rem .65rem; }
 .game-card button.task-photo-preview { padding: 0; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.game-card > .quiz-photo-needed { margin-block: 0 1rem; padding: .65rem .9rem; border-inline-start: 3px solid #b77b35; background: #fff6dd; }
 .quiz-finish:not([hidden]) {
   display: flex;
   align-items: center;
@@ -178,6 +179,7 @@ input[type='checkbox'] { accent-color: #346553; inline-size: 1.15rem; block-size
 }
 .quiz-finish strong { font-size: clamp(1.4rem, 4vw, 1.8rem); line-height: 1.2; }
 .quiz-finish p { line-height: 1.45; }
+.quiz-finish p + p { margin-block-start: .4rem; }
 .quiz-medal {
   display: grid;
   place-items: center;

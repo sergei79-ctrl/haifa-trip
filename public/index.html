@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>שבת משפחתית בחיפה</title>
-  <link rel="stylesheet" href="./site.css?v=quiz-finish">
+  <link rel="stylesheet" href="./site.css?v=quiz-finish-photo">
   <link rel="stylesheet" href="./game.css">
 </head>
 <body id="top">
@@ -179,11 +179,13 @@
         <p>אפשר לשמור תמונות לכל משימה ולפתוח אותן כדי להראות מה עשיתם. התמונות נשמרות בדפדפן במכשיר הזה.</p>
         <p id="task-photo-status" role="status"></p>
         <div id="tasks"></div>
+        <p id="quiz-photo-needed" class="quiz-photo-needed" role="status" hidden>כדי לסיים את החידון, צלמו או בחרו את התמונה הקבוצתית במשימה האחרונה.</p>
         <div id="quiz-finish" class="quiz-finish" hidden>
           <span class="quiz-medal" aria-hidden="true">★</span>
           <div>
             <strong>כל הכבוד!</strong>
             <p>סיימת את כל משימות אתגר חוקרי חיפה.</p>
+            <p>כדאי להכין את הדוח למטה ולשלוח אותו לקבוצת הוואטסאפ של הטיול.</p>
           </div>
         </div>
         <p id="quiz-finish-status" class="visually-hidden" role="status"></p>
@@ -234,6 +236,6 @@
       </details>
     </div>
   </footer>
-  <script src="./game.js?v=quiz-finish" defer></script>
+  <script src="./game.js?v=quiz-finish-photo" defer></script>
 </body>
 </html>
