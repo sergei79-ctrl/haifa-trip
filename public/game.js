@@ -15,6 +15,8 @@
   const score = document.querySelector('#score');
   const progress = document.querySelector('#bar');
   const reset = document.querySelector('#reset-game');
+  const finish = document.querySelector('#quiz-finish');
+  const finishStatus = document.querySelector('#quiz-finish-status');
   const sharing = document.querySelector('form#game-sharing');
   const childName = sharing?.querySelector('#quiz-child-name');
   const prepareButton = sharing?.querySelector('button[type="submit"]');
@@ -62,12 +64,49 @@
     rows[taskOrder[position]] = row;
   });
   const checkboxes = rows.map(row => row.querySelector('input[type="checkbox"]'));
+  let wasComplete = checkboxes.every(checkbox => checkbox.checked);
+
+  function celebrateFinish() {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    finish.classList.add('is-celebrating');
+    document.querySelector('.quiz-confetti')?.remove();
+    const confetti = document.createElement('div');
+    confetti.className = 'quiz-confetti';
+    confetti.setAttribute('aria-hidden', 'true');
+    const colors = ['#edb549', '#318572', '#397bad', '#c45b64', '#e28247'];
+
+    for (let index = 0; index < 36; index++) {
+      const piece = document.createElement('span');
+      piece.style.setProperty('--start', `${(index + .5) * 100 / 36}%`);
+      piece.style.setProperty('--drift', `${Math.random() * 150 - 75}px`);
+      piece.style.setProperty('--turn', `${Math.random() * 900 - 450}deg`);
+      piece.style.setProperty('--delay', `${Math.random() * 280}ms`);
+      piece.style.setProperty('--duration', `${1350 + Math.random() * 850}ms`);
+      piece.style.background = colors[index % colors.length];
+      confetti.append(piece);
+    }
+    document.body.append(confetti);
+    window.setTimeout(() => confetti.remove(), 2600);
+  }
 
   function updateScore() {
     const done = checkboxes.flatMap((checkbox, index) => checkbox.checked ? [index] : []);
     const points = done.length * 10;
     score.textContent = `${points} / ${maxScore} נקודות`;
     progress.value = points;
+    if (finish) {
+      const isComplete = done.length === tasks.length;
+      finish.hidden = !isComplete;
+      if (isComplete && !wasComplete) {
+        finishStatus.textContent = `כל הכבוד! סיימת את החידון עם ${points} נקודות.`;
+        celebrateFinish();
+      } else if (!isComplete && wasComplete) {
+        finishStatus.textContent = '';
+        finish.classList.remove('is-celebrating');
+        document.querySelector('.quiz-confetti')?.remove();
+      }
+      wasComplete = isComplete;
+    }
     invalidateReport();
     try {
       localStorage.setItem('haifaTasks', JSON.stringify(done));
