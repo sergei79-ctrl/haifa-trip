@@ -39,9 +39,13 @@
   let report;
   let reportVersion = 0;
   let photosLoaded = false;
+  let finalPhotoSaving = false;
   let wasComplete = false;
+  let roundId = crypto.randomUUID();
 
   try {
+    roundId = localStorage.getItem('haifaQuizRound') || roundId;
+    localStorage.setItem('haifaQuizRound', roundId);
     const saved = JSON.parse(localStorage.getItem('haifaTasks'));
     if (Array.isArray(saved)) completed = saved;
   } catch {}
@@ -94,8 +98,8 @@
   function updateFinish(animate = true) {
     if (!finish || !photosLoaded) return;
     const allTasksChecked = checkboxes.every(checkbox => checkbox.checked);
-    const hasFinalPhoto = Array.from(photos.values()).some(photo => photo.task === finalTask);
-    const isComplete = allTasksChecked && hasFinalPhoto;
+    const hasFinalPhoto = Array.from(photos.values()).some(photo => photo.task === finalTask && photo.roundId === roundId);
+    const isComplete = allTasksChecked && hasFinalPhoto && !finalPhotoSaving;
     finish.hidden = !isComplete;
     if (photoNeeded) photoNeeded.hidden = !allTasksChecked || hasFinalPhoto;
 
@@ -124,6 +128,10 @@
 
   checkboxes.forEach(checkbox => checkbox.addEventListener('change', updateScore));
   reset.addEventListener('click', () => {
+    roundId = crypto.randomUUID();
+    try {
+      localStorage.setItem('haifaQuizRound', roundId);
+    } catch {}
     checkboxes.forEach(checkbox => { checkbox.checked = false; });
     updateScore();
   });
@@ -220,7 +228,7 @@
     });
   }
 
-  function showPhoto({ id, task, file }) {
+  function showPhoto({ id, task, file, roundId: photoRoundId }) {
     const row = rows[task];
     const url = URL.createObjectURL(file);
     const item = document.createElement('li');
@@ -255,7 +263,7 @@
         message.textContent = 'מחיקת התמונה נכשלה. אפשר לנסות שוב.';
       }
     });
-    photos.set(id, { task, file });
+    photos.set(id, { task, file, roundId: photoRoundId });
     invalidateReport();
     row.querySelector('.task-photos').append(item);
   }
@@ -266,6 +274,7 @@
   });
 
   async function savePhotos(files, task, message) {
+    const photoRoundId = roundId;
     let saved = 0;
     for (const file of files) {
       const url = URL.createObjectURL(file);
@@ -273,8 +282,9 @@
         const image = new Image();
         image.src = url;
         await image.decode();
-        const id = await usePhotos('readwrite', store => store.add({ task, file }));
-        showPhoto({ id, task, file });
+        const record = { task, file, roundId: photoRoundId };
+        const id = await usePhotos('readwrite', store => store.add(record));
+        showPhoto({ id, ...record });
         saved++;
       } catch {
         // Continue saving the remaining selections if one image fails.
@@ -283,7 +293,7 @@
       }
     }
 
-    if (saved) {
+    if (saved && photoRoundId === roundId) {
       checkboxes[task].checked = true;
       updateScore();
     }
@@ -319,9 +329,14 @@
           if (!files.length) return;
           buttons.forEach(action => { action.disabled = true; });
           message.textContent = 'שומר תמונות…';
+          if (task === finalTask) finalPhotoSaving = true;
           try {
             await savePhotos(files, task, message);
           } finally {
+            if (task === finalTask) {
+              finalPhotoSaving = false;
+              updateFinish();
+            }
             buttons.forEach(action => { action.disabled = false; });
           }
         });
