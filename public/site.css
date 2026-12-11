@@ -155,6 +155,18 @@ main section { scroll-margin-top: 1.75rem; }
 .time { color: var(--accent); font-weight: 800; font-variant-numeric: tabular-nums; }
 .stop--tour { font-weight: 800; }
 
+.weather-summary { margin-block: 0 1rem; }
+.weather-card { overflow: hidden; padding: 0; }
+.weather-table { width: 100%; border-collapse: collapse; text-align: start; font-variant-numeric: tabular-nums; }
+.weather-table th, .weather-table td { padding: .45rem clamp(.4rem, 2vw, 1.15rem); text-align: start; }
+.weather-table thead { background: #e8eee4; }
+.weather-table tbody tr + tr { border-block-start: 1px solid var(--line); }
+.weather-table tbody tr:nth-child(even) { background: #f8f6ee; }
+.weather-table tbody .weather-tour { background: #fff0d0; font-weight: 750; }
+.weather-table th:first-child, .weather-table td:nth-last-child(-n + 3) { white-space: nowrap; }
+.weather-table thead span { white-space: nowrap; }
+.weather-source { margin-block-start: .35rem; color: var(--muted); font-size: .88rem; }
+
 .transport { padding: clamp(1rem, 4vw, 2.25rem); border-radius: var(--radius); background: #e8eee4; }
 .tips-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .game-card > p { margin-block-start: .65rem; }
@@ -254,6 +266,8 @@ input[type='checkbox'] { accent-color: #346553; inline-size: 1.15rem; block-size
   .hero-photo { object-position: 47% center; }
   .arrival { grid-template-columns: 1fr 1fr; }
   .arrival > div:last-child { grid-column: 1 / -1; }
+  .weather-table { font-size: .86rem; }
+  .weather-table th, .weather-table td { padding: .38rem .35rem; }
   .grid, .route-intro { grid-template-columns: 1fr; }
   .station-photo { height: 13rem; }
 }
