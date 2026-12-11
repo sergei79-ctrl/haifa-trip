@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>שבת משפחתית בחיפה</title>
-  <link rel="stylesheet" href="./site.css">
+  <link rel="stylesheet" href="./site.css?v=quiz-report">
   <link rel="stylesheet" href="./game.css">
 </head>
 <body id="top">
@@ -182,12 +182,16 @@
         <form id="game-sharing" class="game-sharing" hidden>
           <label for="quiz-child-name">שם הילד או הילדה (חובה)</label>
           <input type="text" id="quiz-child-name" maxlength="70" required>
-          <p>השיתוף כולל את השם, הניקוד והתמונות שנשמרו בחידון. בוחרים בוואטסאפ את קבוצת הטיול ושולחים.</p>
-          <button type="submit" class="button">שיתוף תוצאות בוואטסאפ</button>
-          <div id="game-sharing-fallback" hidden>
-            <p>במכשיר הזה צריך להוריד את התמונות ולצרף אותן ידנית להודעה בוואטסאפ.</p>
-            <ul id="game-photo-downloads"></ul>
-            <a target="_blank" rel="noopener noreferrer">פתיחת ההודעה בוואטסאפ</a>
+          <p>הדוח כולל את השם והניקוד, עם התמונות שנשמרו מתחת לכל משימה.</p>
+          <button type="submit" class="button">הכנת דוח לשיתוף</button>
+          <p id="game-report-status" role="status"></p>
+          <div id="game-report-ready" hidden>
+            <button type="button" class="button" id="game-share-report">שיתוף הדוח בוואטסאפ</button>
+            <a id="game-download-report" download="haifa-quiz-report.pdf">הורדת הדוח (PDF)</a>
+            <div id="game-sharing-fallback" hidden>
+              <p>להשלמת השיתוף, מורידים את הדוח ומצרפים אותו להודעה בוואטסאפ.</p>
+              <a target="_blank" rel="noopener noreferrer">פתיחת ההודעה בוואטסאפ</a>
+            </div>
           </div>
         </form>
         <button type="button" id="reset-game">איפוס ניקוד</button>
@@ -222,6 +226,6 @@
       </details>
     </div>
   </footer>
-  <script src="./game.js" defer></script>
+  <script src="./game.js?v=quiz-report" defer></script>
 </body>
 </html>

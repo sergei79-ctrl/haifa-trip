@@ -171,7 +171,10 @@ input[type='checkbox'] { accent-color: #346553; inline-size: 1.15rem; block-size
 .game-sharing .button { margin-block-start: .8rem; padding: .5rem 1rem; border-color: var(--ink); background: var(--ink); color: #fffdf7; }
 .game-sharing .button:hover { background: #346553; border-color: #346553; }
 .game-sharing .button:disabled { opacity: .7; cursor: wait; }
+.game-sharing .button[hidden] { display: none; }
 .game-sharing p { margin-block-start: .55rem; color: var(--muted); font-size: .94rem; }
+#game-report-status:empty { display: none; }
+#game-download-report { display: inline-block; margin-block-start: .8rem; margin-inline-start: .75rem; }
 
 .site-footer { padding-block: 1.5rem 2rem; border-block-start: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
 .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .6rem 2rem; }
