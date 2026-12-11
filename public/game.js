@@ -15,6 +15,8 @@
   const score = document.querySelector('#score');
   const progress = document.querySelector('#bar');
   const reset = document.querySelector('#reset-game');
+  const sharing = document.querySelector('#game-sharing');
+  const shareResults = sharing?.querySelector('a');
   const dialog = document.querySelector('#task-photo-dialog');
   const fullPhoto = dialog.querySelector('img');
   const status = document.querySelector('#task-photo-status');
@@ -56,6 +58,15 @@
     const points = done.length * 10;
     score.textContent = `${points} / ${maxScore} נקודות`;
     progress.value = points;
+    if (shareResults) {
+      const message = [
+        'תוצאות אתגר חוקרי חיפה',
+        `${points} מתוך ${maxScore} נקודות · ${done.length} מתוך ${tasks.length} משימות הושלמו`,
+        ...taskOrder.filter(index => checkboxes[index].checked).map(index => `✓ ${tasks[index]}`)
+      ].join('\n');
+      shareResults.href = `https://wa.me/?text=${encodeURIComponent(message)}`;
+      sharing.hidden = false;
+    }
     try {
       localStorage.setItem('haifaTasks', JSON.stringify(done));
     } catch {}

@@ -172,7 +172,23 @@
 
     <section id="game" class="section">
       <div class="section-heading"><h2>אתגר חוקרי חיפה</h2></div>
-      <div class="card game-card"><p>מתחלקים לקבוצות עם מבוגר מלווה. מתחילים בטרסות העליונות ומתקדמים עם המסלול עד אורות הערב במושבה הגרמנית. כל משימה שווה 10 נקודות. בסוף היום בוחרים את התמונה המצחיקה ביותר.</p><strong id="score">0 / 80 נקודות</strong><progress id="bar" max="80" value="0"></progress><p>אפשר לשמור תמונות לכל משימה ולפתוח אותן כדי להראות מה עשיתם. התמונות נשמרות בדפדפן במכשיר הזה.</p><p id="task-photo-status" role="status"></p><div id="tasks"></div><button type="button" id="reset-game">איפוס ניקוד</button><dialog id="task-photo-dialog" aria-label="תמונה מהמשימה"><form method="dialog"><button type="submit" autofocus>סגירה</button></form><img alt=""></dialog></div>
+      <div class="card game-card">
+        <p>מתחלקים לקבוצות עם מבוגר מלווה. מתחילים בטרסות העליונות ומתקדמים עם המסלול עד אורות הערב במושבה הגרמנית. כל משימה שווה 10 נקודות. בסוף היום בוחרים את התמונה המצחיקה ביותר.</p>
+        <strong id="score">0 / 80 נקודות</strong>
+        <progress id="bar" max="80" value="0"></progress>
+        <p>אפשר לשמור תמונות לכל משימה ולפתוח אותן כדי להראות מה עשיתם. התמונות נשמרות בדפדפן במכשיר הזה.</p>
+        <p id="task-photo-status" role="status"></p>
+        <div id="tasks"></div>
+        <div id="game-sharing" class="game-sharing" hidden>
+          <a class="button" target="_blank" rel="noopener noreferrer">שיתוף תוצאות בוואטסאפ</a>
+          <p>בסיום החידון, בוחרים בוואטסאפ את קבוצת הטיול ושולחים את ההודעה שהוכנה.</p>
+        </div>
+        <button type="button" id="reset-game">איפוס ניקוד</button>
+        <dialog id="task-photo-dialog" aria-label="תמונה מהמשימה">
+          <form method="dialog"><button type="submit" autofocus>סגירה</button></form>
+          <img alt="">
+        </dialog>
+      </div>
     </section>
 
     <section id="tips" class="section">

@@ -165,6 +165,10 @@ input[type='checkbox'] { accent-color: #346553; inline-size: 1.15rem; block-size
 .game-card label:has(input:checked) { color: var(--muted); text-decoration: line-through; }
 .game-card button, #task-photo-dialog button { border: 1px solid var(--line); border-radius: .55rem; background: var(--surface); padding: .25rem .65rem; }
 .game-card button.task-photo-preview { padding: 0; }
+.game-sharing { margin-block: 0 1rem; padding: 1rem; border-radius: .75rem; background: #e8eee4; }
+.game-sharing .button { background: var(--ink); color: #fffdf7; }
+.game-sharing .button:hover { background: #346553; border-color: #346553; }
+.game-sharing p { margin-block-start: .55rem; color: var(--muted); font-size: .94rem; }
 
 .site-footer { padding-block: 1.5rem 2rem; border-block-start: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
 .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .6rem 2rem; }
@@ -196,7 +200,7 @@ input[type='checkbox'] { accent-color: #346553; inline-size: 1.15rem; block-size
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 @media print {
   .wrap { width: 100%; }
-  .main-nav, .hero-actions, .station-photo, .hero-photo, .hero::before, .game-card button, dialog { display: none; }
+  .main-nav, .hero-actions, .station-photo, .hero-photo, .hero::before, .game-card button, .game-sharing, dialog { display: none; }
   .hero, .arrival > div, .transport, .card { background: #fff; color: #000; }
   .hero { min-height: 0; }
   .hero-content { padding: 0; }
