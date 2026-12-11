@@ -1,0 +1,87 @@
+.challenge-task {
+  padding: 10px 0;
+  border-bottom: 1px solid #e1e5dc;
+}
+
+.challenge-task:last-child {
+  margin-bottom: 16px;
+  border-bottom: 0;
+}
+
+.task-photo-actions,
+.task-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.task-photo-actions button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.task-photos {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+.task-photos li {
+  display: grid;
+  gap: 4px;
+}
+
+.task-photo-preview {
+  display: block;
+  overflow: hidden;
+  padding: 0;
+}
+
+.task-photo-preview img {
+  display: block;
+  width: 96px;
+  height: 76px;
+  object-fit: cover;
+}
+
+.task-photo-remove {
+  padding: 2px 8px;
+  font-size: 0.85em;
+}
+
+.task-photo-message {
+  margin: 4px 0 0;
+}
+
+.task-photos:empty,
+.task-photo-message:empty,
+#task-photo-status:empty {
+  display: none;
+}
+
+#task-photo-dialog {
+  max-width: calc(100% - 24px);
+  border: 0;
+  border-radius: 14px;
+  padding: 12px;
+}
+
+#task-photo-dialog::backdrop {
+  background: rgb(0 0 0 / 75%);
+}
+
+#task-photo-dialog img {
+  display: block;
+  max-width: min(80vw, 900px);
+  max-height: 75vh;
+  margin-top: 8px;
+  object-fit: contain;
+}
+
+@media print {
+  .task-photos,
+  .task-photo-message,
+  #task-photo-status {
+    display: none;
+  }
+}
