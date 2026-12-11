@@ -15,12 +15,17 @@
   const score = document.querySelector('#score');
   const progress = document.querySelector('#bar');
   const reset = document.querySelector('#reset-game');
-  const sharing = document.querySelector('#game-sharing');
-  const shareResults = sharing?.querySelector('a');
+  const sharing = document.querySelector('form#game-sharing');
+  const childName = sharing?.querySelector('#quiz-child-name');
+  const shareButton = sharing?.querySelector('button');
+  const shareFallback = sharing?.querySelector('#game-sharing-fallback');
+  const shareDownloads = sharing?.querySelector('#game-photo-downloads');
+  const draftLink = shareFallback?.querySelector('a');
   const dialog = document.querySelector('#task-photo-dialog');
   const fullPhoto = dialog.querySelector('img');
   const status = document.querySelector('#task-photo-status');
   const maxScore = tasks.length * 10;
+  const photos = new Map();
   let completed = [];
   let database;
   let openPhoto;
@@ -58,15 +63,7 @@
     const points = done.length * 10;
     score.textContent = `${points} / ${maxScore} נקודות`;
     progress.value = points;
-    if (shareResults) {
-      const message = [
-        'תוצאות אתגר חוקרי חיפה',
-        `${points} מתוך ${maxScore} נקודות · ${done.length} מתוך ${tasks.length} משימות הושלמו`,
-        ...taskOrder.filter(index => checkboxes[index].checked).map(index => `✓ ${tasks[index]}`)
-      ].join('\n');
-      shareResults.href = `https://wa.me/?text=${encodeURIComponent(message)}`;
-      sharing.hidden = false;
-    }
+    if (shareFallback) shareFallback.hidden = true;
     try {
       localStorage.setItem('haifaTasks', JSON.stringify(done));
     } catch {}
@@ -79,6 +76,87 @@
   });
   progress.max = maxScore;
   updateScore();
+
+  function resultImage(name, result) {
+    // Keep the child's name and score with the photos even if the app drops the shared text.
+    const canvas = document.createElement('canvas');
+    canvas.width = 960;
+    canvas.height = 280;
+    const context = canvas.getContext('2d');
+    context.fillStyle = '#e8eee4';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = '#173b32';
+    context.textAlign = 'right';
+    context.direction = 'rtl';
+    context.font = 'bold 46px Arial';
+    context.fillText('תוצאות אתגר חוקרי חיפה', 900, 85);
+    context.font = 'bold 40px Arial';
+    context.fillText(name, 900, 153, 840);
+    context.font = '34px Arial';
+    context.fillText(result, 900, 219, 840);
+    const encoded = canvas.toDataURL('image/jpeg', .9).split(',')[1];
+    const bytes = Uint8Array.from(atob(encoded), character => character.charCodeAt(0));
+    return new File([bytes], 'haifa-quiz-results.jpg', { type: 'image/jpeg' });
+  }
+
+  function showShareFallback(whatsappUrl) {
+    const downloads = Array.from(photos.values(), ({ file, url }, index) => {
+      const item = document.createElement('li');
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = file.name;
+      link.textContent = `הורדת תמונה ${index + 1}`;
+      item.append(link);
+      return item;
+    });
+    shareDownloads.replaceChildren(...downloads);
+    draftLink.href = whatsappUrl;
+    shareFallback.hidden = false;
+    shareDownloads.querySelector('a')?.focus();
+  }
+
+  childName?.addEventListener('input', () => {
+    childName.setCustomValidity('');
+    shareFallback.hidden = true;
+  });
+
+  sharing?.addEventListener('submit', async event => {
+    event.preventDefault();
+    const name = childName.value.trim();
+    if (!name) {
+      childName.setCustomValidity('יש להזין את שם הילד או הילדה.');
+      childName.reportValidity();
+      return;
+    }
+
+    const done = taskOrder.filter(index => checkboxes[index].checked);
+    const result = `${done.length * 10} מתוך ${maxScore} נקודות · ${done.length} מתוך ${tasks.length} משימות הושלמו`;
+    const text = ['תוצאות אתגר חוקרי חיפה', `שם: ${name}`, result, ...done.map(index => `✓ ${tasks[index]}`)].join('\n');
+    const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    shareFallback.hidden = true;
+
+    if (photos.size === 0) {
+      window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
+    try {
+      const files = Array.from(photos.values(), photo => photo.file);
+      if (navigator.share && navigator.canShare?.({ files })) {
+        files.unshift(resultImage(name, result));
+        if (navigator.canShare({ files })) {
+          shareButton.disabled = true;
+          await navigator.share({ text, files });
+          return;
+        }
+      }
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+    } finally {
+      shareButton.disabled = false;
+    }
+    showShareFallback(whatsappUrl);
+  });
 
   function openDatabase() {
     return new Promise((resolve, reject) => {
@@ -123,6 +201,8 @@
       const message = row.querySelector('.task-photo-message');
       try {
         await usePhotos('readwrite', store => store.delete(id));
+        photos.delete(id);
+        if (shareFallback) shareFallback.hidden = true;
         item.remove();
         URL.revokeObjectURL(url);
         row.querySelector('[data-source="gallery"]').focus();
@@ -132,6 +212,7 @@
         message.textContent = 'מחיקת התמונה נכשלה. אפשר לנסות שוב.';
       }
     });
+    photos.set(id, { file, url });
     row.querySelector('.task-photos').append(item);
   }
 
@@ -204,5 +285,7 @@
     });
   }
 
-  enablePhotos();
+  enablePhotos().then(() => {
+    if (sharing) sharing.hidden = false;
+  });
 })();

@@ -166,8 +166,11 @@ input[type='checkbox'] { accent-color: #346553; inline-size: 1.15rem; block-size
 .game-card button, #task-photo-dialog button { border: 1px solid var(--line); border-radius: .55rem; background: var(--surface); padding: .25rem .65rem; }
 .game-card button.task-photo-preview { padding: 0; }
 .game-sharing { margin-block: 0 1rem; padding: 1rem; border-radius: .75rem; background: #e8eee4; }
-.game-sharing .button { background: var(--ink); color: #fffdf7; }
+.game-sharing label { font-weight: 700; }
+.game-sharing input { width: min(100%, 23rem); padding: .5rem .7rem; border: 1px solid #677d71; border-radius: .55rem; background: var(--surface); color: var(--ink); font: inherit; }
+.game-sharing .button { margin-block-start: .8rem; padding: .5rem 1rem; border-color: var(--ink); background: var(--ink); color: #fffdf7; }
 .game-sharing .button:hover { background: #346553; border-color: #346553; }
+.game-sharing .button:disabled { opacity: .7; cursor: wait; }
 .game-sharing p { margin-block-start: .55rem; color: var(--muted); font-size: .94rem; }
 
 .site-footer { padding-block: 1.5rem 2rem; border-block-start: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
